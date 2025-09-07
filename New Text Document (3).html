@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Russian Letter Selector</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 24px; }
+  .letter-box { display: inline-block; margin: 0 5px; text-align: center; }
+  button { display: block; width: 40px; margin-bottom: 5px; font-size: 24px; }
+  .letter { cursor: default; border: 1px solid #ccc; padding: 5px 10px; user-select: none; }
+</style>
+</head>
+<body>
+  <div id="container"></div>
+
+<script>
+const russianLetters = [
+  'а', 'б', 'в', 'г', 'д', 'е', 'ё', 'ж', 'з', 'и',
+  'й', 'к', 'л', 'м', 'н', 'о', 'п', 'р', 'с', 'т',
+  'у', 'ф', 'х', 'ц', 'ч', 'ш', 'щ', 'ъ', 'ы', 'ь', 'э', 'ю', 'я'
+];
+
+const originalText = "прошлое-ответ";
+const container = document.getElementById('container');
+
+function createLetterBox(char, index) {
+  const isLetter = russianLetters.includes(char);
+  
+  const box = document.createElement('div');
+  box.className = 'letter-box';
+
+  const upButton = document.createElement('button');
+  upButton.textContent = '↑';
+
+  const letter = document.createElement('div');
+  letter.className = 'letter';
+  letter.textContent = char;
+
+  const downButton = document.createElement('button');
+  downButton.textContent = '↓';
+
+  if (isLetter) {
+    let letterIndex = russianLetters.indexOf(char);
+
+    upButton.onclick = () => {
+      letterIndex = (letterIndex - 1 + russianLetters.length) % russianLetters.length;
+      letter.textContent = russianLetters[letterIndex];
+      currentIndices[index] = letterIndex;
+      updateOutput();
+    };
+
+    downButton.onclick = () => {
+      letterIndex = (letterIndex + 1) % russianLetters.length;
+      letter.textContent = russianLetters[letterIndex];
+      currentIndices[index] = letterIndex;
+      updateOutput();
+    };
+  } else {
+    upButton.disabled = true;
+    downButton.disabled = true;
+  }
+
+  box.appendChild(upButton);
+  box.appendChild(letter);
+  box.appendChild(downButton);
+
+  return box;
+}
+
+// Track current indices of letters, -1 for non-letters
+let currentIndices = originalText.split('').map(char => russianLetters.indexOf(char));
+
+function updateOutput() {
+  const output = currentIndices.map((i, idx) => i === -1 ? originalText[idx] : russianLetters[i]).join('');
+  document.getElementById('output').textContent = output;
+}
+
+// Initialize UI
+originalText.split('').forEach((char, i) => {
+  container.appendChild(createLetterBox(char, i));
+});
+
+const outputDiv = document.createElement('div');
+outputDiv.style.marginTop = '20px';
+outputDiv.style.fontWeight = 'bold';
+outputDiv.id = 'output';
+outputDiv.textContent = originalText;
+container.appendChild(outputDiv);
+</script>
+</body>
+</html>
